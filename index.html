@@ -77,6 +77,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
             border-bottom: 2px dashed var(--border-color);
             padding-bottom: 20px;
             margin-bottom: 24px;
@@ -91,6 +93,49 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: textShimmer 4s ease infinite;
+        }
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+        }
+        .about-channel-btn {
+            border: 1px solid rgba(0, 212, 255, 0.55);
+            border-radius: 999px;
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            padding: 5px 9px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            line-height: 1.1;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .about-channel-btn:hover {
+            background: #00d4ff;
+            color: #08111f;
+            box-shadow: 0 0 14px rgba(0, 212, 255, 0.55);
+            transform: translateY(-1px);
+        }
+        .about-modal-content {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border: 2px solid #7f00ff;
+            border-radius: 20px;
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(127, 0, 255, 0.6);
+            backdrop-filter: blur(15px);
+        }
+        .about-modal-content h2 {
+            color: #ffea00;
+            margin-bottom: 14px;
+        }
+        .about-modal-content p {
+            color: var(--text-dim);
+            line-height: 1.65;
         }
 
         @keyframes textShimmer {
@@ -674,6 +719,73 @@
             transform: none;
             box-shadow: none;
         }
+        .btn-shimmer:disabled,
+        .btn-shimmer[aria-disabled="true"] {
+            opacity: 0.72;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-shimmer:disabled:hover,
+        .btn-shimmer[aria-disabled="true"]:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        .serial-lock-icon {
+            filter: grayscale(1);
+        }
+
+        .schedule-card {
+            background: rgba(18, 20, 32, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 28px;
+        }
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .schedule-item {
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(127, 0, 255, 0.35);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .schedule-item-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            color: #ffea00;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .schedule-item-status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00d4ff;
+            box-shadow: 0 0 10px #00d4ff;
+        }
+        .schedule-series {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+        .schedule-date {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+        @media (max-width: 520px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
 
         .links-section {
             border-top: 2px dashed var(--border-color);
@@ -1005,6 +1117,8 @@
 
         @media (max-width: 520px) {
             .channel-title { font-size: 2rem; letter-spacing: 1px; overflow-wrap: anywhere; }
+            .header-brand { gap: 5px; }
+            .about-channel-btn { padding: 5px 8px; font-size: 0.68rem; }
             .pl-thumb { width: 88px; }
             .pl-title { font-size: 0.85rem; }
         }
@@ -1020,7 +1134,10 @@
         
         <div id="page-main" class="page active">
             <header class="header">
-                <h1 class="channel-title">Deras</h1>
+                <div class="header-brand">
+                    <h1 class="channel-title">Deras</h1>
+                    <button class="about-channel-btn" id="about-channel-btn" type="button" onclick="openAboutModal()">ℹ️ Про канал</button>
+                </div>
                 <div class="channel-avatars">
                     <div class="avatar-placeholder"><img src="images/Deras_profile.jpg" alt="Аватар 1"></div>
                     <div class="avatar-placeholder lang-btn" onclick="toggleLanguage()" title="Змінити мову / Switch language">
@@ -1063,13 +1180,30 @@
                 </div>
             </div>
 
+            <h2 class="section-title" id="txt-schedule-title">📅 Розклад серій:</h2>
+            <div class="schedule-card">
+                <div class="schedule-grid">
+                    <div class="schedule-item">
+                        <span class="schedule-item-status" id="schedule-status-super">Очікується</span>
+                        <strong class="schedule-series">SuperStickman</strong>
+                        <span class="schedule-date" id="schedule-date-super">Дата оголошується пізніше</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span class="schedule-item-status" id="schedule-status-heart">Скоро</span>
+                        <strong class="schedule-series">The Heart of Infinity</strong>
+                        <span class="schedule-date" id="schedule-date-heart">Точна дата невідома</span>
+                    </div>
+                </div>
+            </div>
+
             <h2 class="section-title" id="txt-serials-title">📺 Серіали:</h2>
             <div class="serials-list">
                 <button class="btn-shimmer" onclick="openSerial('SuperStickmans')">
                     <span>SuperStickman</span> ➔
                 </button>
-                <button class="btn-shimmer" onclick="openSerial('The Heart of Infinity')">
-                    <span>The Heart of Infinity</span> ➔
+                <button class="btn-shimmer is-soon" type="button" disabled aria-disabled="true" aria-label="The Heart of Infinity - заблоковано">
+                    <span>The Heart of Infinity</span>
+                    <span class="serial-lock-icon" aria-hidden="true">🔒</span>
                 </button>
             </div>
 
@@ -1201,6 +1335,14 @@
                     <div><strong id="txt-actor-role-label">Роль:</strong> <span id="actor-modal-role">...</span></div>
                     <div><strong id="txt-actor-status-label">Статус:</strong> <span id="actor-modal-status">...</span></div>
                 </div>
+            </div>
+        </div>
+        <!-- МОДАЛЬНЕ ВІКНО ПРО КАНАЛ -->
+        <div id="about-modal" class="video-modal" onclick="closeAboutModalOnBg(event)">
+            <div class="about-modal-content">
+                <button class="close-modal-btn" id="about-modal-close" type="button" onclick="closeAboutModal()" aria-label="Закрити">✕</button>
+                <h2 id="about-modal-title">ℹ️ Про канал Deras</h2>
+                <p id="about-modal-text">Deras — канал про серіали, Minecraft-проєкти та пригоди у світі SuperStickman та The Heart of Infinity.</p>
             </div>
         </div>
     </div>
@@ -1436,10 +1578,19 @@
         const translations = {
             uk: {
                 langIcon: "UA",
+                aboutBtn: "ℹ️ Про канал",
+                aboutTitle: "ℹ️ Про канал Deras",
+                aboutText: "Deras — канал про серіали, Minecraft-проєкти та пригоди у світі SuperStickman та The Heart of Infinity.",
+                aboutClose: "Закрити",
                 lastVideoTitle: "🎬 Останнє відео",
                 firstVideoTitle: "⭐ Перше відео",
                 cinemaBtn: "⛶ Кінорежим",
                 subsLabel: "👥 Підписники:",
+                scheduleTitle: "📅 Розклад серій:",
+                scheduleWait: "Очікується",
+                scheduleSoon: "Скоро",
+                scheduleDateSuper: "Дата оголошується пізніше",
+                scheduleDateHeart: "Точна дата невідома",
                 serialsTitle: "📺 Серіали:",
                 serversTitle: "🎮 Сервери, де знімається Deras:",
                 siteBtn: "Сайт",
@@ -1474,10 +1625,19 @@
             },
             en: {
                 langIcon: "EN",
+                aboutBtn: "ℹ️ About channel",
+                aboutTitle: "ℹ️ About Deras channel",
+                aboutText: "Deras is a channel about series, Minecraft projects and adventures in the worlds of SuperStickman and The Heart of Infinity.",
+                aboutClose: "Close",
                 lastVideoTitle: "🎬 The last video",
                 firstVideoTitle: "⭐ The first video",
                 cinemaBtn: "⛶ Cinema Mode",
                 subsLabel: "👥 Subscribers:",
+                scheduleTitle: "📅 Series schedule:",
+                scheduleWait: "Upcoming",
+                scheduleSoon: "Soon",
+                scheduleDateSuper: "Release date will be announced later",
+                scheduleDateHeart: "Exact date is unknown",
                 serialsTitle: "📺 Serials:",
                 serversTitle: "🎮 Servers where Deras is filming:",
                 siteBtn: "Site",
@@ -1522,12 +1682,21 @@
             document.documentElement.lang = currentLang;
 
             document.getElementById("lang-icon").innerText = t.langIcon;
+            document.getElementById("about-channel-btn").innerText = t.aboutBtn;
+            document.getElementById("about-modal-title").innerText = t.aboutTitle;
+            document.getElementById("about-modal-text").innerText = t.aboutText;
+            document.getElementById("about-modal-close").setAttribute("aria-label", t.aboutClose);
             document.getElementById("txt-last-video-title").innerText = t.lastVideoTitle;
             document.getElementById("txt-first-video-title").innerText = t.firstVideoTitle;
             
             document.querySelectorAll(".txt-cinema-btn").forEach(btn => btn.innerText = t.cinemaBtn);
             
             document.getElementById("txt-subs-label").innerText = t.subsLabel;
+            document.getElementById("txt-schedule-title").innerText = t.scheduleTitle;
+            document.getElementById("schedule-status-super").innerText = t.scheduleWait;
+            document.getElementById("schedule-status-heart").innerText = t.scheduleSoon;
+            document.getElementById("schedule-date-super").innerText = t.scheduleDateSuper;
+            document.getElementById("schedule-date-heart").innerText = t.scheduleDateHeart;
             document.getElementById("txt-serials-title").innerText = t.serialsTitle;
             document.getElementById("txt-servers-title").innerText = t.serversTitle;
             
@@ -1714,6 +1883,28 @@
                 closeActorModal();
             }
         }
+
+        function openAboutModal() {
+            document.getElementById("about-modal").classList.add("active");
+        }
+
+        function closeAboutModal() {
+            document.getElementById("about-modal").classList.remove("active");
+        }
+
+        function closeAboutModalOnBg(e) {
+            if (e.target.id === "about-modal") {
+                closeAboutModal();
+            }
+        }
+
+        document.getElementById("about-channel-btn").addEventListener("click", openAboutModal);
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeAboutModal();
+            }
+        });
 
         // ===== Плейлист серій =====
         const WATCHED_KEY = "deras_watched_v1";
@@ -2175,6 +2366,8 @@
         }
 
         function openSerial(serialKey, updateUrl = true, targetVi = -1) {
+            if (serialKey === "The Heart of Infinity") return;
+
             const serial = channelData.serials[serialKey];
             if (!serial) return;
 
