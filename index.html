@@ -1114,6 +1114,26 @@
             color: #00e676;
         }
         .pl-none { text-align: center; color: var(--text-dim); padding: 18px 0; font-size: 0.9rem; }
+        .pl-error {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+            text-align: center;
+            padding: 18px;
+            background: rgba(8, 12, 24, 0.92);
+            color: var(--text-dim);
+        }
+        .pl-error.active { display: flex; }
+        .pl-error a {
+            color: #00d4ff;
+            font-weight: 800;
+        }
+        .pl-frame { position: relative; }
 
         @media (max-width: 520px) {
             .channel-title { font-size: 2rem; letter-spacing: 1px; overflow-wrap: anywhere; }
@@ -1273,6 +1293,11 @@
                                 <source id="local-video-src" src="" type="video/mp4">
                                 Ваш браузер не підтримує відео.
                             </video>
+                            <div class="pl-error" id="pl-error">
+                                <strong id="pl-error-title">Не вдалося відтворити відео</strong>
+                                <span id="pl-error-text">Перевірте, чи файл відео завантажено поруч із сайтом.</span>
+                                <a id="pl-error-link" href="" target="_blank" rel="noopener">Відкрити відео окремо</a>
+                            </div>
                         </div>
 
                         <div class="pl-now">
@@ -1621,6 +1646,9 @@
                 plEmpty: "Серії скоро з'являться",
                 plPrev: "Попередня серія",
                 plNext: "Наступна серія",
+                plErrorTitle: "Не вдалося відтворити відео",
+                plErrorText: "Перевірте, чи файл відео завантажено поруч із сайтом.",
+                plErrorLink: "Відкрити відео окремо",
                 partWord: "Частина"
             },
             en: {
@@ -1668,6 +1696,9 @@
                 plEmpty: "Episodes coming soon",
                 plPrev: "Previous episode",
                 plNext: "Next episode",
+                plErrorTitle: "The video could not be played",
+                plErrorText: "Check whether the video file is available beside the website.",
+                plErrorLink: "Open video separately",
                 partWord: "Part"
             }
         };
@@ -1766,7 +1797,7 @@
                         { url: "videos/22 episode.mp4", title: "22 episode" },
                         { url: "videos/23 episode.mp4", title: "23 episode" },
                         { url: "videos/24 episode.mp4", title: "24 episode" },
-                        { url: "videos/25 episode.mp4", title: "25 episode" },
+                        { url: "videos/25 episode (new era).mp4", title: "25 episode" },
                         { url: "videos/26 episode.mp4", title: "26 episode" },
                         { url: "videos/27 episode.mp4", title: "27 episode" },
                         { url: "videos/28 episode.mp4", title: "28 episode" },
@@ -1996,6 +2027,9 @@
             set("pl-empty-text", el => el.innerText = t.plEmpty);
             set("pl-prev", el => { el.setAttribute("aria-label", t.plPrev); el.title = t.plPrev; });
             set("pl-next", el => { el.setAttribute("aria-label", t.plNext); el.title = t.plNext; });
+            set("pl-error-title", el => el.innerText = t.plErrorTitle);
+            set("pl-error-text", el => el.innerText = t.plErrorText);
+            set("pl-error-link", el => el.innerText = t.plErrorLink);
         }
 
         function plOpen(serialKey, targetIndex = -1) {
@@ -2042,9 +2076,16 @@
         function plLoadVideo(src, autoplay) {
             const player = document.getElementById("local-video-player");
             const source = document.getElementById("local-video-src");
+            const errorBox = document.getElementById("pl-error");
+            const errorLink = document.getElementById("pl-error-link");
 
             if (source && player) {
-                source.src = src;
+                const normalizedSrc = src.split("/").map((part, index) =>
+                    index === 0 ? part : encodeURIComponent(part)
+                ).join("/");
+                if (errorBox) errorBox.classList.remove("active");
+                if (errorLink) errorLink.href = normalizedSrc;
+                source.src = normalizedSrc;
                 player.load();
                 if (autoplay) player.play().catch(() => {});
             }
@@ -2058,6 +2099,12 @@
                     if (document.getElementById("pl-autonext").checked && plIndex < plVideos.length - 1) {
                         playEpisode(plIndex + 1, true);
                     }
+                });
+                player.addEventListener("playing", () => {
+                    document.getElementById("pl-error")?.classList.remove("active");
+                });
+                player.addEventListener("error", () => {
+                    document.getElementById("pl-error")?.classList.add("active");
                 });
             }
         });
